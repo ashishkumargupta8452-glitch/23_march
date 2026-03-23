@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Interview Bot</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>AI Interview Bot</h1>
+
+<label>Field</label>
+
+<select id="field">
+<option value="Python">Python</option>
+<option value="Machine Learning">Machine Learning</option>
+<option value="Data Science">Data Science</option>
+</select>
+
+<label>Difficulty</label>
+
+<select id="level">
+<option value="easy">Easy</option>
+<option value="medium">Medium</option>
+<option value="hard">Hard</option>
+</select>
+
+<br>
+
+<button onclick="getQuestion()">Generate Question</button>
+<button onclick="getQuestion()">Next Question</button>
+
+<div class="question-box">
+<p id="question"></p>
+</div>
+
+<h3>Your Answer</h3>
+
+<textarea id="answer" rows="4" placeholder="Type your answer here"></textarea>
+
+<br>
+
+<button onclick="submitAnswer()">Submit Answer</button>
+
+<div id="feedback"></div>
+
+</div>
+
+<script>
+
+async function getQuestion(){
+
+const field=document.getElementById("field").value
+const level=document.getElementById("level").value
+
+const response=await fetch("/ask",{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+field:field,
+level:level
+})
+
+})
+
+const data=await response.json()
+
+document.getElementById("question").innerText=data.question
+document.getElementById("feedback").innerText=""
+
+}
+
+async function submitAnswer(){
+
+const answer=document.getElementById("answer").value
+
+const response=await fetch("/evaluate",{
+
+method:"POST",
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+answer:answer
+})
+
+})
+
+const data=await response.json()
+
+document.getElementById("feedback").innerText=data.feedback
+
+}
+
+</script>
+
+</body>
+</html>
